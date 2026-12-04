@@ -1,26 +1,69 @@
 function proj3main(dirstring, maxframenum, abs_diff_threshold, alpha_parameter, gamma_parameter)
 % Required interface: dirstring, maxframenum, abs_diff_threshold, alpha_parameter, gamma_parameter
-% TODO: Initialize four independent reference images and motion history.
-% TODO: Read and convert each numbered input frame.
-% TODO: Call each algorithm, assemble quad output, and save matching frame number.
-%{
-dirstring = directory where numbered input image files are read from. You can assume the
-filename format of the images is f0001.jpg , f0002.jpg, f0003.jpg, … and so on.
 
-maxframenum = integer which is the frame number of the last image file in the sequence (the
-frame number of the first image file will always be 1). For example, if maxframenum is 123, then
-you will be reading a sequence of files f0001.jpg to f0123.jpg
+    % Proj directory and dataset directory
+    projectDir = fileparts(mfilename('fullpath'));
+    [~, datasetName] = fileparts(dirstring);
+    
+    % Set output directories
+    outputDir = fullfile(projectDir, 'Output', datasetName);
+    videoDir = fullfile(projectDir, 'Videos');
+    
+    % Create directories if they do not exist
+    if ~isfolder(outputDir)
+        mkdir(outputDir);
+    end
+    
+    if ~isfolder(videoDir)
+        mkdir(videoDir);
+    end
 
-abs_diff_threshold = number between 0 and 255. It is the threshold called "lambda" in the
-lecture slide pseudocode, responsible for converting absolute intensity difference values into
-binary values 0 and 1.
+    referenceImages = cell(1, 4);
+    motionHistory = [];
+    
+    for frameNumber = 1:maxframenum
+    
+        % Read and convert current frame to grayscale
+        framePath = fullfile(dirstring, sprintf('f%04d.jpg', frameNumber));
+        currentFrame = grayscale(imread(framePath));
+    
+        % Initialize references using the first frame
+        if frameNumber == 1
+            referenceImages(:) = {currentFrame};
+            motionHistory = zeros(size(currentFrame));
+        end
+    
+        % Simple background subtraction
+        binaryMask = simpleBackground( ...
+            currentFrame, referenceImages{1}, abs_diff_threshold);
+    
+        % Adaptive background subtraction
+        [adaptiveMask, referenceImages{2}] = adaptiveBackground( ...
+            currentFrame, referenceImages{2}, ...
+            abs_diff_threshold, alpha_parameter);
+    
+        % Persistent frame differencing
+        [motionHistory, referenceImages{3}] = persistentFrameDiff( ...
+            currentFrame, referenceImages{3}, motionHistory, ...
+            abs_diff_threshold, gamma_parameter);
+    
+        % Simple frame differencing
+        [frameDiffMask, referenceImages{4}] = simpleFrameDiff( ...
+            currentFrame, referenceImages{4}, abs_diff_threshold);
+    
+        % Combine outputs in the required order
+        quadOutput = [double(binaryMask), double(frameDiffMask);
+                      double(adaptiveMask), double(motionHistory)/255];
+    
+        % Save output frame
+        outputPath = fullfile(outputDir, ...
+            sprintf('out%04d.png', frameNumber));
+    
+        imwrite(quadOutput, outputPath);
+    
+    end
 
-alpha_parameter = floating point number between 0 and 1. It is the alpha "blending" parameter
-used in adaptive background subtraction algorithm.
-
-gamma_parameter = number between 0 and 255. It is the gamma "decay" parameter used in
-the pseudocode for persistent frame differencing.
-%}
-
+    videoFilename = fullfile(videoDir, [datasetName '.mp4']);
+    generateVideo(outputDir, 30, videoFilename);
 
 end

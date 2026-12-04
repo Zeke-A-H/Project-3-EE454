@@ -5,7 +5,7 @@ function generateVideo(outputDir, frameRate, videoFilename)
     [~, sortIndex] = sort({frameFiles.name});
     frameFiles = frameFiles(sortIndex);
     
-    videoWriter = VideoWriter(videoFilename);
+    videoWriter = VideoWriter(videoFilename, "MPEG-4");
     videoWriter.FrameRate = frameRate;
     open(videoWriter);
     

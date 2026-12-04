@@ -18,6 +18,7 @@ function proj3main(dirstring, maxframenum, abs_diff_threshold, alpha_parameter, 
         mkdir(videoDir);
     end
 
+    % Create history for use of some of the processess
     referenceImages = cell(1, 4);
     motionHistory = [];
     
@@ -63,6 +64,7 @@ function proj3main(dirstring, maxframenum, abs_diff_threshold, alpha_parameter, 
     
     end
 
+    %Create Video for the decided data set
     videoFilename = fullfile(videoDir, [datasetName '.mp4']);
     generateVideo(outputDir, 30, videoFilename);
 

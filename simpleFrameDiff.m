@@ -1,11 +1,9 @@
-function [M, B] = simpleFrameDiff(I, B, lambda)
+function [motionMask, img] = simpleFrameDiff(img, prevRef, lambda)
 % Inputs: current image, previous reference, threshold.
 % Outputs: binary motion mask, updated reference.
 
-    if isempty(B)
-        B = I;
+    if isempty(prevRef)
+        prevRef = img;
     end
-    motionMask = abs(double(I) - double(B)) > lambda;
-    M = motionMask;
-    B = I;
+    motionMask = abs(double(img) - double(prevRef)) > lambda;
 end

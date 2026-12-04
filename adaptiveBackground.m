@@ -1,8 +1,9 @@
-function [M, B] = adaptiveBackground(I, B, lambda, alpha)
+function [mask, adpRef] = adaptiveBackground(img, adpRef, lambda, alpha)
 % Inputs: current image, adaptive reference, threshold, alpha.
 % Outputs: binary motion mask, updated reference.
 
-    motionMask = abs(double(I) - double(B)) > lambda;
-    M = uint8(motionMask);
-    B = alpha * double(I) + (1 - alpha) * double(B);
+    %creates motion masks then set it to 
+    motionMask = abs(double(img) - double(adpRef)) > lambda;
+    mask = uint8(motionMask);
+    adpRef = alpha * double(img) + (1 - alpha) * double(adpRef);
 end

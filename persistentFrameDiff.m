@@ -1,13 +1,17 @@
-function [H, B] = persistentFrameDiff(I, B, H, lambda, gamma)
+function [hist, prevRef] = persistentFrameDiff(img, prevRef, hist, lambda, gamma)
 % Inputs: current image, previous reference, previous history, threshold, gamma.
 % Outputs: motion history, updated reference.
-
-    if isempty(B)
-        B = I;
+    
+    %check if no previous reference
+    if isempty(prevRef)
+        prevRef = img;
     end
-    difference = imabsdiff(I, B);
+
+    %find difference and set as motionMask if above lambda
+    difference = abs(double(img)-double(prevRef));
     motionMask = difference > lambda;
-    H = gamma * H + double(motionMask);
-    B = I;
+    hist = max(0, hist - gamma);
+    hist(motionMask) = 255;
+    prevRef = img;
 
 end

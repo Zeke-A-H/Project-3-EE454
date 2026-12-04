@@ -22,12 +22,5 @@ gamma_parameter = number between 0 and 255. It is the gamma "decay" parameter us
 the pseudocode for persistent frame differencing.
 %}
 
-referenceImages = cell(1, 4);
-motionHistory = [];
-for frameNumber = 1:maxframenum
-    framePath = fullfile(dirstring, sprintf('f%04d.jpg', frameNumber));
-    currentFrame = im2double(imread(framePath));
-    if frameNumber == 1
-        referenceImages(:) = {currentFrame};
-    end
+
 end
